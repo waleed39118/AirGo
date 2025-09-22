@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="row" style="margin-top:1rem;">
+    <div class="col s12 m10 l8 offset-m1 offset-l2">
+      <div class="card">
+        <div class="card-content">
+<span class="card-title">
+  {% with fn=user_obj.first_name ln=user_obj.last_name %}
+    {% if fn or ln %}{{ fn }} {{ ln }}{% else %}{{ user_obj.username }}{% endif %}
+  {% endwith %}
+</span>
+
+          {% if not is_edit %}
+            <p><strong>Username:</strong> {{ user_obj.username }}</p>
+            <p><strong>Member since:</strong> {{ user_obj.date_joined|date:'Y-m-d' }}</p>
+            <p><strong>Trips booked:</strong> {{ bookings_count }}</p>
+          {% endif %}
+
+          {% if is_edit %}
+            <form method="post">
+              {% csrf_token %}
+              <table>
+                {{ form.as_table }}
+              </table>
+              <button type="submit" class="btn">Save</button>
+              <a class="btn grey" href="{% url 'profile' %}">Cancel</a>
+            </form>
+          {% endif %}
+        </div>
+        <div class="card-action">
+          {% if not is_edit %}
+<a class="btn" href="{% url 'profile' %}?edit=1">Edit</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

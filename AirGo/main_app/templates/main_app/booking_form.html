@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row" style="margin-top:1rem;">
+  <div class="col s12 m10 l8 offset-m1 offset-l2">
+    <div class="card">
+      <div class="card-content">
+        {% if object %}
+          <span class="card-title">Edit Booking</span>
+        {% else %}
+          <span class="card-title">Create Booking</span>
+        {% endif %}
+        <form action="" method="post">
+          {% csrf_token %}
+          <table>
+            {{ form.as_table }}
+          </table>
+          <button type="submit" class="btn">Save</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  (function() {
+    const toISO = (d) => {
+      const pad = (n) => String(n).padStart(2,'0');
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    };
+    const nextDayStr = (dateStr) => {
+      const d = new Date(dateStr);
+      d.setDate(d.getDate() + 1);
+      return toISO(d);
+    };
+
+    const today = new Date();
+    const todayStr = toISO(today);
+    const start = document.getElementById('id_start_date');
+    const end = document.getElementById('id_end_date');
+    if (start) start.min = todayStr;
+    function syncEndMin() {
+      if (end && start && start.value) {
+        const minEnd = nextDayStr(start.value);
+        end.min = minEnd;
+        if (end.value && end.value <= start.value) {
+          end.value = minEnd;
+        }
+      }
+    }
+    if (start) start.addEventListener('change', syncEndMin);
+    syncEndMin();
+  })();
+</script>
+{% endblock %}
